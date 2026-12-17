@@ -15,6 +15,7 @@ import {
   type IsRegisteredLicense,
 } from './license-registry-validation'
 import { parseMultiValue } from './multi-value'
+import { LICENSE_FIELD_LABELS, OSS_FIELD_LABELS } from './field-labels'
 
 /** url → 검사 결과. undefined 를 넘기면 URL 규칙(규칙 1)을 건너뛴다. */
 export type UrlCheckMap = ReadonlyMap<string, UrlCheckResult>
@@ -42,12 +43,19 @@ export function collectLicenseUrls(row: LicenseRow): readonly string[] {
   return uniqueNonEmpty([row.webpage])
 }
 
-/** 주어진 URL 들의 검사 결과를 한 필드의 힌트 목록으로 바꾼다. */
+/**
+ * 주어진 URL 들의 검사 결과를 한 필드의 힌트 목록으로 바꾼다.
+ *
+ * 목록 화면은 모든 URL 필드를 보여주지 않으므로(예: Download Location 후보),
+ * 메시지 앞에 필드 라벨을 붙여 어느 칸의 URL 인지 알 수 있게 한다.
+ */
 function hintsForUrls(
   field: string,
+  labels: Readonly<Record<string, string>>,
   urls: readonly string[],
   urlResults: UrlCheckMap,
 ): FieldHints {
+  const label = labels[field] ?? field
   const hints: FieldHint[] = []
 
   for (const url of urls) {
@@ -55,7 +63,7 @@ function hintsForUrls(
     if (!result) continue
     const hint = urlResultToHint(result)
     if (hint) {
-      hints.push(hint)
+      hints.push({ ...hint, message: `[${label}] ${hint.message}` })
     }
   }
 
@@ -67,8 +75,8 @@ function ossUrlHints(row: OssRow, urlResults: UrlCheckMap): FieldHints {
   const candidates = uniqueNonEmpty(parseMultiValue(row.downloadLocationList))
 
   return mergeFieldHints(
-    hintsForUrls('downloadLocation', representative, urlResults),
-    hintsForUrls('downloadLocationList', candidates, urlResults),
+    hintsForUrls('downloadLocation', OSS_FIELD_LABELS, representative, urlResults),
+    hintsForUrls('downloadLocationList', OSS_FIELD_LABELS, candidates, urlResults),
   )
 }
 
@@ -103,7 +111,7 @@ export function buildLicenseRowHints(
 
   return mergeFieldHints(
     offline,
-    hintsForUrls('webpage', collectLicenseUrls(row), urlResults),
+    hintsForUrls('webpage', LICENSE_FIELD_LABELS, collectLicenseUrls(row), urlResults),
   )
 }
 

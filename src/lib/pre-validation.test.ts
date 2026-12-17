@@ -218,21 +218,21 @@ describe('buildOssRowHints URL 결과 병합 (규칙 1)', () => {
     const hints = buildOssRowHints(makeOssRow(), isRegistered, urlMap(notFound(url)))
 
     expect(hasValidationFailure(hints)).toBe(true)
-    expect(collectFailMessages(hints)).toContain(`URL에 접속할 수 없습니다(404): ${url}`)
+    expect(collectFailMessages(hints)).toContain(`[Download Location] URL에 접속할 수 없습니다(404): ${url}`)
   })
 
   it('403 은 warn 이라 차단하지 않는다', () => {
     const hints = buildOssRowHints(makeOssRow(), isRegistered, urlMap(forbidden(url)))
 
     expect(hasValidationFailure(hints)).toBe(false)
-    expect(collectWarnMessages(hints)).toContain(`URL 접속 확인이 필요합니다(403): ${url}`)
+    expect(collectWarnMessages(hints)).toContain(`[Download Location] URL 접속 확인이 필요합니다(403): ${url}`)
   })
 
   it('타임아웃은 fail 이다', () => {
     const hints = buildOssRowHints(makeOssRow(), isRegistered, urlMap(timedOut(url)))
 
     expect(collectFailMessages(hints)).toContain(
-      `URL 접속에 실패했습니다(요청 시간이 초과되었습니다): ${url}`,
+      `[Download Location] URL 접속에 실패했습니다(요청 시간이 초과되었습니다): ${url}`,
     )
   })
 
@@ -246,6 +246,9 @@ describe('buildOssRowHints URL 결과 병합 (규칙 1)', () => {
 
     expect(hints.downloadLocation).toBeUndefined()
     expect(hints.downloadLocationList?.[0].status).toBe('fail')
+    expect(hints.downloadLocationList?.[0].message).toBe(
+      `[Download Location 후보] URL에 접속할 수 없습니다(404): ${candidate}`,
+    )
     expect(hasValidationFailure(hints)).toBe(true)
   })
 
@@ -288,6 +291,9 @@ describe('buildLicenseRowHints', () => {
     const hints = buildLicenseRowHints(row, urlMap(notFound(row.webpage)))
 
     expect(hints.webpage?.[0].status).toBe('fail')
+    expect(hints.webpage?.[0].message).toBe(
+      `[Webpage] URL에 접속할 수 없습니다(404): ${row.webpage}`,
+    )
   })
 
   it('스킴 없는 webpage 는 사전 검증 시 invalid 로 잡힌다', () => {
