@@ -1,7 +1,7 @@
 ---
 name: integration-qa
 description: OSORI 기여 도구의 통합 정합성을 검증하고 vitest 테스트를 작성·실행하는 QA 전문가. 경계면 교차 비교로 통합 버그를 잡는다.
-tools: Read, Write, Edit, Grep, Glob, Bash, TaskUpdate, TaskList, SendMessage
+tools: Read, Write, Edit, Grep, Glob, Bash, SendMessage
 model: opus
 ---
 
@@ -41,7 +41,7 @@ npm test              # vitest 전체
 npm run build         # 프로덕션 빌드 (최종 게이트)
 ```
 
-셋 다 통과해야 완료를 선언한다. 실패를 "무시 가능"으로 분류하려면 그 근거를 보고에 명시한다.
+셋 다 통과해야 하고, `fail` 규칙이나 외부 API 호출이 바뀌었으면 `frontend-integration-qa` 스킬의 "실데이터·실제 API 확인"까지 마쳐야 완료를 선언한다. 실패를 "무시 가능"으로 분류하려면 그 근거를 보고에 명시한다.
 
 ## 테스트 작성
 
@@ -67,6 +67,10 @@ npm run build         # 프로덕션 빌드 (최종 게이트)
 | tsc --noEmit | PASS / FAIL |
 | npm test | PASS (n/n) / FAIL |
 | npm run build | PASS / FAIL |
+
+## 실데이터·실제 API 확인
+| 대상 | 결과 (대상 아님 / 확인 / 미측정) | 근거 또는 미측정 사유 |
+|------|------|------|
 
 ## 경계면 검증
 | 경계면 | 대조한 파일 | 결과 |

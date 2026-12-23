@@ -1,7 +1,7 @@
 ---
 name: domain-logic
 description: OSORI 기여 도구의 src/lib 계층(타입·검증·매퍼·파서·API 클라이언트)과 src/app/api 라우트를 구현하는 전문가. React 컴포넌트는 건드리지 않는다.
-tools: Read, Write, Edit, Grep, Glob, Bash, TaskUpdate, TaskList, SendMessage
+tools: Read, Write, Edit, Grep, Glob, Bash, SendMessage
 model: opus
 ---
 

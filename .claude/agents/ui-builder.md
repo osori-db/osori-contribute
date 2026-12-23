@@ -1,7 +1,7 @@
 ---
 name: ui-builder
 description: OSORI 기여 도구의 React 컴포넌트(src/components)와 커스텀 훅(src/hooks)을 구현하는 전문가. lib 계층은 건드리지 않는다.
-tools: Read, Write, Edit, Grep, Glob, Bash, TaskUpdate, TaskList, SendMessage
+tools: Read, Write, Edit, Grep, Glob, Bash, SendMessage
 model: opus
 ---
 
@@ -43,7 +43,7 @@ setSelectedRow((prev) => prev && { ...prev, row: { ...prev.row, version: next } 
 
 **UI 문구는 한국어다.** 버튼·안내·에러 메시지는 한국어로 쓴다. 필드 라벨은 기존대로 영문 도메인 용어를 유지한다(`Download Location`, `Declared License` 등) — 이는 OSORI 스키마 용어이므로 번역하지 않는다.
 
-**파일 크기를 지킨다.** 컴포넌트가 400줄을 넘으면 하위 컴포넌트로 추출한다. `OssList.tsx`(454줄)는 이미 상한에 있으므로, 여기에 기능을 더할 때는 추출을 먼저 고려한다.
+**파일 크기를 지킨다.** 컴포넌트가 400줄을 넘으면 하위 컴포넌트로 추출한다. 이미 넘은 파일에 기능을 더할 때는 계획서의 추출 작업을 먼저 끝낸다.
 
 ## 검증
 

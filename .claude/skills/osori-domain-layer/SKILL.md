@@ -14,6 +14,7 @@ description: OSORI 기여 도구의 src/lib 계층(types.ts, *-validation.ts, *-
 | `types.ts` | 앱 내부 도메인 타입 (`OssRow`, `LicenseRow`, `ApiResponse<T>`) | 없음 |
 | `osori-types.ts` | OSORI 외부 API의 요청/응답 타입 | 없음 |
 | `*-parser.ts` | 엑셀 시트 → `OssRow`/`LicenseRow` | `types` |
+| `multi-value.ts` | 다중값 문자열 분리·결합의 정본 | 없음 |
 | `*-validation.ts` | 행 → `FieldHints` (사용자에게 보일 힌트) | `types` |
 | `*-mapper.ts` | 행 → OSORI API 요청 객체 | `types`, `osori-types` |
 | `api-client.ts` | 브라우저 → 자체 `/api/*` 라우트 | `types` |
@@ -62,21 +63,19 @@ export type FieldHints = Partial<Record<string, readonly FieldHint[]>>
 2. **필드 키는 화면의 `<FieldHintsView field="..." />` 와 문자열이 정확히 일치해야 한다.** 타입이 `Partial<Record<string, ...>>` 이므로 오타가 나도 컴파일은 통과하고 힌트만 조용히 사라진다. 규칙을 추가하면 렌더 쪽 키를 반드시 눈으로 대조하라.
 3. 메시지는 사용자가 무엇을 해야 하는지 알려준다 — "잘못된 버전" (X) / "v/V/ver 접두사를 제거해주세요." (O)
 4. `fail` 로 올릴지는 신중하게 판단한다. 저장을 막는 규칙은 오탐 하나가 사용자를 완전히 멈춰 세운다.
+5. `fail` 규칙을 추가·변경하면 `frontend-integration-qa` 의 "실데이터·실제 API 확인" 대상이다. 단위 테스트의 예시 값만으로는 오탐이 드러나지 않는다 — 날짜형 버전 `20240226` 이 git hash 로 차단된 적이 있다.
 
 ## 다중값 필드
 
 엑셀에서 온 여러 값은 줄바꿈 또는 쉼표로 이어진 **하나의 문자열**로 저장된다 (`declaredLicenseList`, `webpageList`, `downloadLocationList`, `restriction`).
 
-파싱은 항상 동일하다:
+분리와 결합은 `src/lib/multi-value.ts` 의 함수만 쓴다:
 
 ```typescript
-function parseMultiValue(value: string | null): readonly string[] {
-  if (!value) return []
-  return value.split(/[\n,]/).map((s) => s.trim()).filter(Boolean)
-}
+import { joinMultiValue, parseMultiValue } from './multi-value'
 ```
 
-이 함수가 여러 파일에 중복돼 있다. 다중값을 새로 다뤄야 하면 이 구현을 그대로 재사용하고, 분리 규칙을 바꾸지 않는다 — 파싱 규칙이 파일마다 갈라지면 같은 데이터가 화면과 요청에서 다르게 해석된다.
+`split` 이나 `join` 으로 직접 처리하지 않고, 구현을 다른 파일에 복사하지 않는다. 이름에 쉼표가 든 라이선스(`Server Side Public License, v 1` 등)가 있어 단순 분리로는 이름이 쪼개지고, 파서가 갈라지면 같은 데이터가 화면과 요청에서 다르게 해석된다. 분리 규칙의 정본은 이 파일의 코드와 주석이다. 규칙을 바꿔야 하면 계획서에 영향 범위를 적고 사용자 승인을 받는다.
 
 ## 매퍼
 

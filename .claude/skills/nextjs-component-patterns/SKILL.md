@@ -11,7 +11,7 @@ description: OSORI 기여 도구의 React 컴포넌트(src/components)와 커스
 - `src/hooks/use*.ts` — 상태·부수효과 캡슐화. 반환 타입을 `UseXxxReturn` 인터페이스로 명시하고 객체를 반환한다.
 - 기본 export 하나 + 같은 파일 내 비공개 하위 컴포넌트. 하위 컴포넌트가 다른 파일에서도 필요해지면 그때 분리한다.
 
-컴포넌트가 400줄을 넘으면 하위 컴포넌트를 추출한다. `OssList.tsx`(454줄)는 이미 상한이므로 기능을 더하기 전에 추출을 먼저 한다.
+컴포넌트가 400줄을 넘으면 하위 컴포넌트를 추출한다. 작업 전에 `wc -l src/components/*.tsx` 로 확인하고, 이미 400줄을 넘는 파일에 기능을 더할 때는 계획서의 추출 작업을 먼저 끝낸다. 계획서에 추출 작업이 없으면 `feature-planner` 에게 알린다.
 
 ## 불변 상태 갱신
 
@@ -67,7 +67,7 @@ setRows((prev) => prev.map((r, i) => (i === index ? { ...r, version: next } : r)
 
 - 편집 중인 값은 **원본을 덮어쓰지 않는다.** 초안(draft)을 별도 상태로 두고, 저장 시점에만 상위로 올린다. 취소하면 원본이 그대로 남아야 한다.
 - 검증은 초안 값 기준으로 실시간 재계산한다 (`useMemo(() => validateXxx(draft), [draft])`). 저장 버튼 잠금도 초안 기준이어야 한다 — 원본 기준으로 잠그면 사용자가 고쳐도 버튼이 안 열린다.
-- 다중값 필드(`declaredLicenseList` 등)는 저장 시 원래의 문자열 형태(줄바꿈/쉼표 연결)로 되돌린다. `lib` 의 파싱 규칙과 왕복이 맞아야 한다.
+- 다중값 필드(`declaredLicenseList` 등)는 저장 시 `src/lib/multi-value.ts` 의 `joinMultiValue` 로 문자열로 되돌린다. 컴포넌트에서 직접 `split`/`join` 하지 않는다.
 - `null` 과 빈 문자열을 구분한다. 타입이 `string | null` 인 필드는 비워졌을 때 `null` 로 되돌리는 편이 원본 의미에 맞다.
 
 ## 스타일

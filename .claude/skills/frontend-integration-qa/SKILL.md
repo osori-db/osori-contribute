@@ -46,9 +46,15 @@ useOssData        → { ossData, loading, error, handleFile, clearData }
 
 `FieldHints` 는 `Partial<Record<string, ...>>` 이므로 **오타가 나도 컴파일이 통과하고 힌트만 사라진다.** 검증 규칙이 추가·변경될 때마다 양쪽 문자열을 눈으로 하나씩 대조한다.
 
-현재 키 목록:
-- OSS: `version`, `downloadLocation`, `licenseCombination`, `declaredLicense`, `detectedLicense`, `copyright`
-- License: `licenseName`, `spdxIdentifier`, `obligationDisclosingSrc`, `restriction`, `webpage`
+키 목록은 문서에 적어 두지 않고 매번 코드에서 뽑는다:
+
+```bash
+grep -rnA3 "addHint(" src/lib --include="*.ts" --exclude="*.test.ts"
+grep -n "hintsForUrls(" src/lib/pre-validation.ts
+grep -rnE "hintField=|<FieldHintsView|field=\"" src/components --include="*.tsx" --exclude="*.test.tsx"
+```
+
+`hintField` 를 생략하면 컴포넌트의 `id` 가 키가 된다. 생산자만 있는 키는 힌트가 사라지는 결함이고, 렌더 쪽만 있는 키는 빈 자리이므로 기록만 한다.
 
 ### 5. API 3단 경로
 
@@ -62,9 +68,15 @@ useOssData        → { ossData, loading, error, handleFile, clearData }
 
 편집 UI가 생기면 **파싱 → 편집 → 직렬화 → 파싱** 이 원본과 일치해야 한다.
 
-- 다중값 필드는 `split(/[\n,]/)` 로 파싱된다. 편집 후 다시 합칠 때 이 규칙과 왕복이 맞는가
+- 다중값 필드는 `multi-value.ts` 의 `parseMultiValue`/`joinMultiValue` 로만 읽고 쓰는가. 이름에 쉼표가 든 값 하나만 있을 때도 왕복이 맞는가
 - `string | null` 필드를 비우면 `null` 로 돌아가는가, 아니면 `''` 로 남아 의미가 바뀌는가
 - 편집한 값이 저장 요청(매퍼 입력)에 실제로 반영되는가 — 원본 `row` 가 그대로 매퍼로 가고 있지 않은지 확인한다. **편집 기능에서 가장 흔한 결함이다.**
+
+### 7. 이름 → ID 변환 (조용한 누락)
+
+`useLicenseMapping`·`useRestrictions` 의 `mapNamesToIds` 는 매칭되지 않는 이름을 **에러 없이 버린다.** 라이선스가 빠진 채 등록돼도 화면에는 성공으로 보인다.
+
+이름이 지나가는 경로(파싱, 선택, 매핑, 전송)를 바꾸면 중복을 뺀 입력 이름 수와 전송 ID 수를 대조한다. 별칭 두 개가 같은 ID 로 합쳐지는 경우는 정상이다. 그 밖에 수가 줄면 누락이므로, 전송 전에 차단되거나 사용자에게 보이는지 확인한다. 마스터 목록이 로딩 중이거나 조회에 실패한 상태도 함께 본다.
 
 ## 검증 명령
 
@@ -74,7 +86,18 @@ npm test              # vitest 전체
 npm run build         # 프로덕션 빌드 (최종 게이트)
 ```
 
-셋 다 통과해야 완료다. `npm run build` 는 서버/클라이언트 경계 위반(`'use client'` 누락 등)을 여기서만 잡는다.
+셋 다 통과해야 하고, 아래 "실데이터·실제 API 확인" 대상이면 그것까지 마쳐야 완료다. `npm run build` 는 서버/클라이언트 경계 위반(`'use client'` 누락 등)을 여기서만 잡는다.
+
+## 실데이터·실제 API 확인
+
+위 세 명령은 목(mock)과 예시 값으로만 돈다. 목이 현실과 다르면 전부 통과해도 앱은 동작하지 않는다.
+
+| 변경 | 확인할 것 |
+|------|----------|
+| `fail` 규칙 추가·변경 | 실제 엑셀로 차단 건수를 세고, 차단된 값을 훑어 오탐을 찾는다 |
+| 외부 API 호출의 경로·인자·페이징 변경 | 조회 요청을 실제로 1회 보내 상태 코드와 응답 형태를 목과 대조한다 |
+
+생성·수정 요청은 실제로 보내지 않는다. 엑셀이나 토큰이 없으면 리더를 통해 사용자에게 요청하고, 그래도 확인하지 못하면 리포트에 **미측정**과 사유를 적는다. 미측정을 통과로 세지 않는다.
 
 ## 점진적 검증
 
@@ -95,7 +118,7 @@ npm run build         # 프로덕션 빌드 (최종 게이트)
 
 ## 보고
 
-`_workspace/04_qa_report.md` 에 명령 결과표, 경계면 검증표, 결함 목록(위치·증상·원인·담당), 미해결 항목을 기록한다.
+`_workspace/04_qa_report.md` 에 명령 결과표, 실데이터·실제 API 확인 결과(대상 아님/확인/미측정), 경계면 검증표, 결함 목록(위치·증상·원인·담당), 미해결 항목을 기록한다.
 
 결함은 파일 경로와 줄 번호, 어긋난 두 심볼을 함께 제시한다. 확실하지 않으면 추측을 보고하지 말고 실행해서 확인한다.
 
